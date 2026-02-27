@@ -1,0 +1,335 @@
+<!D<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>邻里间的那顿饭</title>
+    <style>
+        body {
+            font-family: -apple-system-font, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, sans-serif;
+            background-color: #f7f7f9;
+            color: #333;
+            line-height: 1.8;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- 核心修复：背景水印样式 --- */
+        .watermark-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* 确保不阻挡点击 */
+            z-index: 0; /* 置于最底层 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .watermark-text {
+            font-size: 60px; /* 字体大小 */
+            font-weight: 900;
+            color: rgba(0, 0, 0, 0.04); /* 极淡的黑色 */
+            transform: rotate(-30deg); /* 倾斜角度 */
+            white-space: nowrap;
+            user-select: none;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        /* 文章内容容器 */
+        .article {
+            position: relative;
+            z-index: 1; /* 内容在水印之上 */
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px 16px 40px 16px; /* 底部留白多一点 */
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            border-radius: 4px;
+        }
+
+        /* 学术提示条样式 (首尾通用) */
+        .academic-notice {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            font-size: 13px;
+            text-align: center;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #bbdefb;
+            font-weight: 500;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .academic-notice.bottom {
+            margin-top: 30px;
+            margin-bottom: 0;
+        }
+
+        /* 标题 */
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0 25px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        /* 图片样式 */
+        .content-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 25px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            background-color: #eee;
+            min-height: 200px;
+            object-fit: cover;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 正文段落 */
+        .paragraph {
+            font-size: 17px;
+            margin-bottom: 22px;
+            text-align: justify;
+            letter-spacing: 0.5px;
+            color: #333;
+            position: relative;
+            z-index: 1;
+        }
+
+        .paragraph.no-indent {
+            text-indent: 0;
+        }
+
+        /* 引导框 */
+        .quote-box {
+            background: #f9f7f2;
+            border-left: 4px solid #d4bfa1;
+            padding: 20px 15px 20px 20px;
+            margin: 30px 0;
+            border-radius: 0 6px 6px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-box .paragraph {
+            margin: 0;
+            font-size: 16px;
+            color: #595959;
+            line-height: 1.6;
+        }
+
+        /* 品牌揭示 */
+        .brand-reveal {
+            text-align: center;
+            margin: 35px 0 25px;
+            font-size: 17px;
+            color: #888;
+            font-style: italic;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 产品区 */
+        .products-title {
+            text-align: center;
+            font-size: 18px;
+            margin: 30px 0 20px;
+            font-weight: 500;
+            color: #333;
+            position: relative;
+            z-index: 1;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .product-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        
+        .thumb-1 { background-color: #e3f2fd; color: #2196f3; }
+        .thumb-2 { background-color: #fff3e0; color: #ff9800; }
+        .thumb-3 { background-color: #e8f5e9; color: #4caf50; }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .product-desc {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-weight: bold;
+            color: #e67e22;
+            font-size: 16px;
+        }
+
+        /* 页脚样式 */
+        footer {
+            text-align: center;
+            padding: 20px 0 0;
+            color: #999;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 背景水印 (强制显示在最底层) -->
+    <div class="watermark-container">
+        <div class="watermark-text">仅用于学术研究</div>
+    </div>
+
+    <div class="article">
+        <!-- 2. 开头提示条 -->
+        <div class="academic-notice">
+            <span>⚠️</span> 本页面内容仅用于学术研究展示
+        </div>
+
+        <h1 class="title">从一次理发开始</h1>
+
+        <!-- 第一张图：理发场景 (.png) -->
+        <img class="content-image" src="image1.png" alt="志愿者为社区居民理发" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <div style="display:none; text-align:center; color:#999; padding:20px; background:#f9f9f9; margin:25px 0; border-radius:8px; border: 1px dashed #ccc;">
+            [图片加载失败：<br>请确认文件夹内有 <strong>image1.png</strong>]
+        </div>
+
+        <p class="paragraph">
+            在江门的一个老社区里，理发师阿强每周都会准时出现。他的顾客有些特殊，是那些行动不便的老人和残障人士。一把推子，一块围布，带来的不仅是清爽的发型，更是一份被惦记的温暖。
+        </p>
+        <p class="paragraph">
+            “以前想理个发都难，现在他们上门服务，真是帮了大忙。”刚理完发的李叔笑着说。这看似微小的一次服务，却解决了困扰许多家庭的大问题。
+        </p>
+
+        <!-- 第二张图：居家护理场景 (.jpg) -->
+        <img class="content-image" src="image2.jpg" alt="护理人员为卧床老人提供服务" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <div style="display:none; text-align:center; color:#999; padding:20px; background:#f9f9f9; margin:25px 0; border-radius:8px; border: 1px dashed #ccc;">
+            [图片加载失败：<br>请确认文件夹内有 <strong>image2.jpg</strong>]
+        </div>
+
+        <p class="paragraph">
+            这样的温暖，每天都在社区的各个角落发生。对于长期卧床的陈伯来说，专业的上门护理让他和家人都松了一口气。从身体清洁到康复理疗，每一个细节都透着专业与关怀。
+        </p>
+        <p class="paragraph">
+            这些服务并非来自某个遥远的慈善机构，而是源于一个朴素的想法：<strong>用社区自己的力量，解决社区自己的问题。</strong>
+        </p>
+
+        <div class="quote-box">
+            <p class="paragraph">
+                这里没有冰冷的交易，只有人与人之间最本真的连接。每一份服务的收入，都会被重新投入到社区，去帮助更多需要关怀的邻居。这是一种循环，一种让社区生生不息的善意循环。
+            </p>
+        </div>
+
+        <!-- 第三张图：公司宣传单 (.jpg) -->
+        <img class="content-image" src="image3.jpg" alt="象山·善邻社区服务有限公司宣传单" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <div style="display:none; text-align:center; color:#999; padding:20px; background:#f9f9f9; margin:25px 0; border-radius:8px; border: 1px dashed #ccc;">
+            [图片加载失败：<br>请确认文件夹内有 <strong>image3.jpg</strong>]
+        </div>
+
+        <!-- 品牌名称在此处首次且唯一一次作为故事的一部分出现 -->
+        <p class="brand-reveal">
+            这个温暖的循环，有一个共同的名字——<strong>“善邻”</strong>。
+        </p>
+
+        <p class="paragraph no-indent">
+            作为江门市首家由社区居委会主导发起的社会企业，“善邻”搭建了一个综合性的服务平台。您可以通过支持以下社区产品与服务，成为这个温暖循环的一部分：
+        </p>
+
+        <div class="products-title">支持我们的社区服务</div>
+        
+        <div class="product-card">
+            <div class="product-thumb thumb-1">♥</div>
+            <div class="product-info">
+                <div class="product-name">爱心护理支援券</div>
+                <div class="product-desc">为一名失能老人提供一次专业上门护理</div>
+                <div class="product-price">¥ 80.00</div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-thumb thumb-2">✂</div>
+            <div class="product-info">
+                <div class="product-name">社区便民理发券</div>
+                <div class="product-desc">支持志愿者为特殊群体提供免费理发服务</div>
+                <div class="product-price">¥ 20.00</div>
+            </div>
+        </div>
+        
+        <div class="product-card">
+            <div class="product-thumb thumb-3">🎁</div>
+            <div class="product-info">
+                <div class="product-name">“五邑文创”礼品袋</div>
+                <div class="product-desc">代售本地文创产品，收益助农帮扶</div>
+                <div class="product-price">¥ 35.00</div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>象山·善邻社区服务有限公司</strong></p>
+            <p>地址：广东省江门市蓬江区</p>
+            
+            <!-- 3. 文末提示条 -->
+            <div class="academic-notice bottom">
+                <span>⚠️</span> 本页面内容仅用于学术研究展示
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
